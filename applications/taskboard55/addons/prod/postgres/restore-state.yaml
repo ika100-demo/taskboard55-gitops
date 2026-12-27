@@ -3,8 +3,3 @@ next: 2
 clusters:
 - name: taskboard55-postgres
   role: active
-- name: taskboard55-postgres-g1
-  role: restored
-  from:
-    server: taskboard55-postgres
-    to: latest
