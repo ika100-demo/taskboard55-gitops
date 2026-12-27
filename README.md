@@ -9,8 +9,8 @@ GitOps repo for the **taskboard55** system (platform shape `system`). See `CLAUD
 
 | Component | Type | Repo | Environments |
 |---|---|---|---|
-| taskboard55-api | service | ika100-demo/taskboard55-api | dev, staging |
-| taskboard55-web | website | ika100-demo/taskboard55-web | dev, staging |
+| taskboard55-api | service | ika100-demo/taskboard55-api | dev, staging, prod |
+| taskboard55-web | website | ika100-demo/taskboard55-web | dev, staging, prod |
 
 ## Environments
 
@@ -22,8 +22,10 @@ dev, staging, prod
 |---|---|---|
 | taskboard55-api | dev | http://taskboard55-api.taskboard55-dev.localhost |
 | taskboard55-api | staging | http://taskboard55-api.taskboard55-staging.localhost |
+| taskboard55-api | prod | http://taskboard55-api.taskboard55-prod.localhost |
 | taskboard55-web | dev | http://taskboard55-web.taskboard55-dev.localhost |
 | taskboard55-web | staging | http://taskboard55-web.taskboard55-staging.localhost |
+| taskboard55-web | prod | http://taskboard55-web.taskboard55-prod.localhost |
 
 Hosts ending in `.localhost` answer on the local cluster's Gateway port.
 <!-- /system:overview -->
