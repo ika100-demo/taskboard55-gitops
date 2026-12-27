@@ -21,6 +21,7 @@ dev, staging, prod
 | Component | Environment | URL |
 |---|---|---|
 | taskboard55-api | dev | http://taskboard55-api.taskboard55-dev.localhost |
+| taskboard55-web | dev | http://taskboard55-web.taskboard55-dev.localhost |
 
 Hosts ending in `.localhost` answer on the local cluster's Gateway port.
 <!-- /system:overview -->
