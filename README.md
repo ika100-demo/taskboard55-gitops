@@ -5,6 +5,19 @@ GitOps repo for the taskboard55 system
 GitOps repo for the **taskboard55** system (platform shape `system`). See `CLAUDE.md` for layout, pin policy and commands.
 
 <!-- system:overview -->
+## Components
+
+| Component | Type | Repo | Environments |
+|---|---|---|---|
+| taskboard55-api | service | ika100-demo/taskboard55-api | dev |
+
+## Environments
+
+dev, staging, prod
+
+## URLs
+
+No component is exposed.
 <!-- /system:overview -->
 
 ```bash
