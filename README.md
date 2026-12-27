@@ -17,7 +17,11 @@ dev, staging, prod
 
 ## URLs
 
-No component is exposed.
+| Component | Environment | URL |
+|---|---|---|
+| taskboard55-api | dev | http://taskboard55-api.taskboard55-dev.localhost |
+
+Hosts ending in `.localhost` answer on the local cluster's Gateway port.
 <!-- /system:overview -->
 
 ```bash
