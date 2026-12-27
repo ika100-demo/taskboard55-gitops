@@ -10,6 +10,7 @@ GitOps repo for the **taskboard55** system (platform shape `system`). See `CLAUD
 | Component | Type | Repo | Environments |
 |---|---|---|---|
 | taskboard55-api | service | ika100-demo/taskboard55-api | dev |
+| taskboard55-web | website | ika100-demo/taskboard55-web | dev |
 
 ## Environments
 
