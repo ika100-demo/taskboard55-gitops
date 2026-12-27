@@ -1,7 +1,7 @@
 ---
 spec_id: 001-persistent-tasks-in-postgres-with-a-web
 title: Persistent tasks in Postgres with a web task board
-status: draft
+status: approved
 priority: P1
 shape: system
 docs: needed
@@ -75,3 +75,4 @@ As an API client, I want the task endpoints to behave as before, so that existin
 - 2026-12-27 created
 - 2026-12-27 priority P1 proposed: P1: normal bug or feature
 - 2026-12-27 amended: access question answered (anyone, no authentication); AC-001.4 and AC-001.5 clarified, non-goal added
+- 2026-12-27 approved
