@@ -3,59 +3,107 @@ plan_id: 001-persistent-tasks-in-postgres-with-a-web
 spec: 001-persistent-tasks-in-postgres-with-a-web
 feature: Tasks stored in Postgres, and a task board on the website to see and create them
 gitops_app: ika100-demo/taskboard55-gitops
-status: draft
+status: completed
 repos:
-  - id: taskboard55-gitops
-    shape: system
-    summary: Postgres database for the Task API and the website wired to the Task API
-    acs: [AC-001.1, AC-001.4, AC-001.5, AC-001.8]
-    order: before-merge
-    gitops:
-      - {resource: postgres, type: database}
-      - {uses: postgres, component: taskboard55-api}
-      - {env: {TASK_API_URL: 'http://taskboard55-api'}, component: taskboard55-web}
-    depends_on: []
-    done: false
-  - id: taskboard55-api
-    shape: service-python
-    summary: Store tasks in Postgres
-    acs: [AC-001.1, AC-001.2, AC-001.3, AC-001.8]
-    criteria:
-      - "Given tasks \"A\" (due_date \"2027-04-30\") and \"B\" (no due date) created through POST /tasks, when the service is restarted against the same database (DATABASE_URL), then GET /tasks returns 200 with both tasks with the same id, title and due_date as before, in creation order (system AC-001.1, AC-001.8) (replaces AC-001.7)"
-      - "Given tasks exist in the database and the service was restarted, when a client sends POST /tasks with {\"title\": \"C\"}, then the response is 201 and its id is greater than every id GET /tasks listed before (system AC-001.1)"
-      - "Given the service runs against an empty database whose tasks table does not exist yet, when it starts and a client sends GET /tasks, then the service creates its schema itself and the response is 200 with [] (system AC-001.1)"
-      - "Given the service stores tasks in the database, when a client sends POST /tasks with a valid, a missing, a blank, a 201-character title or a due_date that is not a YYYY-MM-DD calendar date, then the responses are 201 with id, title and due_date, or 422 in the standard detail body, exactly as the criteria AC-001.1 to AC-001.6 of spec 001 state, and a rejected request stores no row (system AC-001.2)"
-      - "Given the service is running and its database is unreachable, when a client sends GET /tasks or POST /tasks with a valid body, then the response is 503 with the JSON body {\"detail\": \"Task storage unavailable\"} within 5 seconds, no task is stored, and GET /ready still answers 200 (system AC-001.3)"
-      - "Given the database was unreachable and becomes reachable again, when a client sends GET /tasks and POST /tasks without the service having been restarted, then they answer 200 and 201 as usual (system AC-001.3)"
-    arguments: |
-      Connection from DATABASE_URL (PG* variables are also set by the system); no new public endpoint, /ready unchanged (spec A6).
-    depends_on: []
-    done: false
-  - id: taskboard55-web
-    shape: web-nextjs
-    summary: Task board on the start page
-    acs: [AC-001.4, AC-001.5, AC-001.6, AC-001.7, AC-001.8]
-    criteria:
-      - "Given the Task API at TASK_API_URL answers GET /tasks with [{\"id\": 1, \"title\": \"A\", \"due_date\": \"2027-04-30\"}, {\"id\": 2, \"title\": \"B\", \"due_date\": null}], when a person without credentials opens the start page /, then it shows a task list with \"A\" then \"B\", \"A\" with the due date 2027-04-30 and \"B\" with none; when GET /tasks answers [], the page shows \"No tasks yet.\" instead of the list (system AC-001.4)"
-      - "Given the start page, when a person enters the title \"Buy milk\", optionally picks a due date in the date input, and submits, then the website's server sends POST /tasks to TASK_API_URL with {\"title\": \"Buy milk\", \"due_date\": \"<YYYY-MM-DD>\" or null} and, on 201, \"Buy milk\" (with its due date when given) appears at the end of the list without a page reload and the form is cleared (system AC-001.5)"
-      - "Given the start page, when a person submits an empty or whitespace-only title or one longer than 200 characters, then the page shows \"Enter a title of 1 to 200 characters.\" next to the title field, keeps what was typed, and sends no POST /tasks (system AC-001.6)"
-      - "Given the Task API answers POST /tasks with 422, when a person submits the form, then the page shows \"Enter a title of 1 to 200 characters.\" next to the title field and keeps what was typed (system AC-001.6)"
-      - "Given the Task API is unreachable, slower than 5 seconds, or answers GET /tasks with 503 or any status other than 200, when a person opens the start page, then the page loads with status 200 and shows \"Tasks could not be loaded. Try again later.\" in place of the list (system AC-001.7)"
-      - "Given the Task API is unreachable, slower than 5 seconds, or answers POST /tasks with 503 or any status other than 201 and 422, when a person submits a valid form, then the page shows \"The task could not be saved. Try again later.\" and keeps what was typed (system AC-001.7)"
-      - "Given a task the Task API lists, when the website is restarted and the start page is opened, then the page shows that task, because the list is fetched from GET /tasks on every request and never cached by the website (system AC-001.8)"
-    arguments: |
-      The browser talks only to the website (spec A3): the list is rendered on the server, the form posts through a server action or route handler; no CORS. TASK_API_URL is the in-cluster address of the Task API.
-    depends_on: []
-    done: false
+- id: taskboard55-gitops
+  shape: system
+  summary: Postgres database for the Task API and the website wired to the Task API
+  acs:
+  - AC-001.1
+  - AC-001.4
+  - AC-001.5
+  - AC-001.8
+  order: before-merge
+  gitops:
+  - resource: postgres
+    type: database
+  - uses: postgres
+    component: taskboard55-api
+  - env:
+      TASK_API_URL: http://taskboard55-api
+    component: taskboard55-web
+  depends_on: []
+  done: true
+- id: taskboard55-api
+  shape: service-python
+  summary: Store tasks in Postgres
+  acs:
+  - AC-001.1
+  - AC-001.2
+  - AC-001.3
+  - AC-001.8
+  criteria:
+  - Given tasks "A" (due_date "2027-04-30") and "B" (no due date) created through POST /tasks, when the
+    service is restarted against the same database (DATABASE_URL), then GET /tasks returns 200 with both
+    tasks with the same id, title and due_date as before, in creation order (system AC-001.1, AC-001.8)
+    (replaces AC-001.7)
+  - 'Given tasks exist in the database and the service was restarted, when a client sends POST /tasks
+    with {"title": "C"}, then the response is 201 and its id is greater than every id GET /tasks listed
+    before (system AC-001.1)'
+  - Given the service runs against an empty database whose tasks table does not exist yet, when it starts
+    and a client sends GET /tasks, then the service creates its schema itself and the response is 200
+    with [] (system AC-001.1)
+  - Given the service stores tasks in the database, when a client sends POST /tasks with a valid, a missing,
+    a blank, a 201-character title or a due_date that is not a YYYY-MM-DD calendar date, then the responses
+    are 201 with id, title and due_date, or 422 in the standard detail body, exactly as the criteria AC-001.1
+    to AC-001.6 of spec 001 state, and a rejected request stores no row (system AC-001.2)
+  - 'Given the service is running and its database is unreachable, when a client sends GET /tasks or POST
+    /tasks with a valid body, then the response is 503 with the JSON body {"detail": "Task storage unavailable"}
+    within 5 seconds, no task is stored, and GET /ready still answers 200 (system AC-001.3)'
+  - Given the database was unreachable and becomes reachable again, when a client sends GET /tasks and
+    POST /tasks without the service having been restarted, then they answer 200 and 201 as usual (system
+    AC-001.3)
+  arguments: |
+    Connection from DATABASE_URL (PG* variables are also set by the system); no new public endpoint, /ready unchanged (spec A6).
+  depends_on: []
+  done: true
+- id: taskboard55-web
+  shape: web-nextjs
+  summary: Task board on the start page
+  acs:
+  - AC-001.4
+  - AC-001.5
+  - AC-001.6
+  - AC-001.7
+  - AC-001.8
+  criteria:
+  - 'Given the Task API at TASK_API_URL answers GET /tasks with [{"id": 1, "title": "A", "due_date": "2027-04-30"},
+    {"id": 2, "title": "B", "due_date": null}], when a person without credentials opens the start page
+    /, then it shows a task list with "A" then "B", "A" with the due date 2027-04-30 and "B" with none;
+    when GET /tasks answers [], the page shows "No tasks yet." instead of the list (system AC-001.4)'
+  - 'Given the start page, when a person enters the title "Buy milk", optionally picks a due date in the
+    date input, and submits, then the website''s server sends POST /tasks to TASK_API_URL with {"title":
+    "Buy milk", "due_date": "<YYYY-MM-DD>" or null} and, on 201, "Buy milk" (with its due date when given)
+    appears at the end of the list without a page reload and the form is cleared (system AC-001.5)'
+  - Given the start page, when a person submits an empty or whitespace-only title or one longer than 200
+    characters, then the page shows "Enter a title of 1 to 200 characters." next to the title field, keeps
+    what was typed, and sends no POST /tasks (system AC-001.6)
+  - Given the Task API answers POST /tasks with 422, when a person submits the form, then the page shows
+    "Enter a title of 1 to 200 characters." next to the title field and keeps what was typed (system AC-001.6)
+  - Given the Task API is unreachable, slower than 5 seconds, or answers GET /tasks with 503 or any status
+    other than 200, when a person opens the start page, then the page loads with status 200 and shows
+    "Tasks could not be loaded. Try again later." in place of the list (system AC-001.7)
+  - Given the Task API is unreachable, slower than 5 seconds, or answers POST /tasks with 503 or any status
+    other than 201 and 422, when a person submits a valid form, then the page shows "The task could not
+    be saved. Try again later." and keeps what was typed (system AC-001.7)
+  - Given a task the Task API lists, when the website is restarted and the start page is opened, then
+    the page shows that task, because the list is fetched from GET /tasks on every request and never cached
+    by the website (system AC-001.8)
+  arguments: |
+    The browser talks only to the website (spec A3): the list is rendered on the server, the form posts through a server action or route handler; no CORS. TASK_API_URL is the in-cluster address of the Task API.
+  depends_on: []
+  done: true
 gitops_pin:
-  - service: taskboard55-api
-    overlay: dev
-    apply_after: taskboard55-api
-    note: the pin-dev workflow pins the API's main build; the database and DATABASE_URL are already in place from the system entry
-  - service: taskboard55-web
-    overlay: dev
-    apply_after: taskboard55-web
-    note: the pin-dev workflow pins the website's main build; TASK_API_URL is already set by the system entry
+- service: taskboard55-api
+  overlay: dev
+  apply_after: taskboard55-api
+  note: the pin-dev workflow pins the API's main build; the database and DATABASE_URL are already in place
+    from the system entry
+- service: taskboard55-web
+  overlay: dev
+  apply_after: taskboard55-web
+  note: the pin-dev workflow pins the website's main build; TASK_API_URL is already set by the system
+    entry
 ---
 
 ## Decomposition
